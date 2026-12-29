@@ -1,5 +1,4 @@
 import { Link, useParams } from 'react-router-dom'
-import AdSlot from '../../components/AdSlot'
 import Seo from '../../components/Seo'
 import { findGuide, guides } from '../../content/guides'
 
@@ -222,10 +221,8 @@ export function GuidePage() {
                   <ul>{section.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>
                 ) : null}
               </section>
-              {index === 1 ? <AdSlot placement="guideMiddle" /> : null}
             </div>
           ))}
-          <AdSlot placement="guideEnd" />
           <aside className="content-callout">
             <strong>Continue with Mworigin</strong>
             <p>Explore current businesses and catalogues, then confirm details directly with the seller.</p>

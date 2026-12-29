@@ -337,7 +337,7 @@ Uploads/storage: `UPLOAD_DIR`, `MAX_UPLOAD_BYTES`, `CREATOR_MEDIA_DIR`, `CREATOR
 
 External services: `META_APP_ID`, `META_APP_SECRET`, `META_REDIRECT_URI`, `META_GRAPH_VERSION`, `META_OAUTH_SCOPES`, `META_TOKEN_KMS_KEY_ID`, `META_WEBHOOK_VERIFY_TOKEN`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `PUBLIC_BASE_URL`, `CREATOR_FRONTEND_URL`.
 
-Deployment: `DOMAIN`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `SECRET_KEY`. Frontend build variables are `VITE_API_URL`, `VITE_SITE_URL`, `VITE_PUBLIC_CONTACT_EMAIL`, `VITE_ADSENSE_ENABLED`, `VITE_ADSENSE_CONSENT_READY`, `VITE_ADSENSE_CLIENT_ID`, `VITE_ADSENSE_SLOT_GUIDE_MIDDLE`, `VITE_ADSENSE_SLOT_GUIDE_END`. `VITE_*` values are public browser values and must never be secrets.
+Deployment: `DOMAIN`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `SECRET_KEY`. Frontend build variables are `VITE_API_URL`, `VITE_SITE_URL`, `VITE_PUBLIC_CONTACT_EMAIL`. The AdSense publisher ID and loader are configured in `frontend/index.html`. `VITE_*` values are public browser values and must never be secrets.
 
 ### External integrations
 

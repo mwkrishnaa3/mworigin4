@@ -151,9 +151,8 @@ secrets. Templates are `backend/.env.example`, `frontend/.env.example` and `depl
   `RATE_LIMIT_ENQUIRY_PER_HOUR`, `REQUIRE_EXTERNAL_ORDER_SIGNATURE`.
 - **Compose deployment:** `DOMAIN`, `PUBLIC_BASE_URL`, `POSTGRES_DB`, `POSTGRES_USER`,
   `POSTGRES_PASSWORD`, `SECRET_KEY`.
-- **Frontend build:** `VITE_API_URL`, `VITE_SITE_URL`, `VITE_PUBLIC_CONTACT_EMAIL`,
-  `VITE_ADSENSE_ENABLED`, `VITE_ADSENSE_CONSENT_READY`, `VITE_ADSENSE_CLIENT_ID`,
-  `VITE_ADSENSE_SLOT_GUIDE_MIDDLE`, `VITE_ADSENSE_SLOT_GUIDE_END`.
+- **Frontend build:** `VITE_API_URL`, `VITE_SITE_URL`, `VITE_PUBLIC_CONTACT_EMAIL`. The AdSense
+  publisher ID and loader are configured in `frontend/index.html`.
 
 The current default local files are templates only. Production values must be strong, unique,
 environment-specific secrets. `VITE_*` values are shipped to browsers and must never contain
