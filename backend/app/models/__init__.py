@@ -107,7 +107,7 @@ __all__ = [
     "Quotation", "QuotationItem", "Report", "Requirement", "RequirementQuote", "SavedProduct", "SavedSeller", "Seller",
     "SellerAppProfile", "SellerWebsite", "SiteReview", "SiteVisit", "TrustRecord", "User", "VerificationRequest",
     "WarrantyRegistration", "WebhookDelivery", "WebhookEndpoint", "WhatsAppConnection", "WhatsAppHandoff",
-]
     "VerificationConsent", "VerificationDocument", "VerificationHistory", "VerificationLookup",
     "VerificationOTP",
     "VerificationOwnershipAttempt",
+]
