@@ -1487,33 +1487,6 @@ class VerificationDecisionIn(BaseModel):
     reason: str = Field(default="", max_length=2000)
 
 
-class SellerStatusIn(BaseModel):
-    status: Literal["pending", "active", "suspended"]
-    reason: str = Field(default="", max_length=2000)
-
-
-class ProductModerateIn(BaseModel):
-    action: Literal["approve", "reject"]
-    reason: str = Field(default="", max_length=2000)
-
-
-class AdminStatsOut(BaseModel):
-    users: int
-    sellers: int
-    verified_sellers: int
-    products: int
-    active_products: int
-    checkout_products: int
-    enquiries: int
-    enquiries_last_7_days: int
-    website_orders: int
-    website_orders_last_7_days: int
-    website_gmv_paise: int
-    external_referrals: int
-    external_referrals_last_7_days: int
-    external_confirmed: int
-    external_gmv_paise: int
-    external_failed: int
 class VerificationApplicationIn(BaseModel):
     business_type: str = Field(min_length=1, max_length=50)
     business_name: str = Field(default="", max_length=160)
@@ -1555,6 +1528,33 @@ class VerificationAdminActionIn(BaseModel):
     reason: str = Field(min_length=1, max_length=2000)
 
 
+class SellerStatusIn(BaseModel):
+    status: Literal["pending", "active", "suspended"]
+    reason: str = Field(default="", max_length=2000)
+
+
+class ProductModerateIn(BaseModel):
+    action: Literal["approve", "reject"]
+    reason: str = Field(default="", max_length=2000)
+
+
+class AdminStatsOut(BaseModel):
+    users: int
+    sellers: int
+    verified_sellers: int
+    products: int
+    active_products: int
+    checkout_products: int
+    enquiries: int
+    enquiries_last_7_days: int
+    website_orders: int
+    website_orders_last_7_days: int
+    website_gmv_paise: int
+    external_referrals: int
+    external_referrals_last_7_days: int
+    external_confirmed: int
+    external_gmv_paise: int
+    external_failed: int
     open_reports: int
     pending_verifications: int
     under_review_products: int
