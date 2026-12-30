@@ -91,6 +91,40 @@ export const api = {
     link.click()
     URL.revokeObjectURL(url)
   },
+  preview: async (path: string) => {
+    const previewWindow = window.open('', '_blank')
+    if (previewWindow) previewWindow.opener = null
+    try {
+      const response = await fetch(`${BASE}${path}`, { credentials: 'include' })
+      if (!response.ok) {
+        const text = await response.text()
+        let payload: any = null
+        try {
+          payload = JSON.parse(text)
+        } catch {
+          payload = null
+        }
+        throw new ApiError(
+          response.status,
+          payload?.error?.code ?? 'request_failed',
+          payload?.error?.message ?? `Request failed (${response.status})`,
+        )
+      }
+      const url = URL.createObjectURL(await response.blob())
+      if (previewWindow) {
+        previewWindow.location.href = url
+      } else {
+        const link = document.createElement('a')
+        link.href = url
+        link.download = 'verification-document'
+        link.click()
+      }
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    } catch (error) {
+      previewWindow?.close()
+      throw error
+    }
+  },
 }
 
 export function queryString(params: Record<string, string | number | boolean | undefined | null>): string {

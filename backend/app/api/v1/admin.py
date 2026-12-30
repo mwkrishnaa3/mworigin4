@@ -46,6 +46,7 @@ from app.models import (
     SellerWebsite,
     TrustRecord,
     User,
+    VerificationDocument,
     VerificationRequest,
     WarrantyRegistration,
 )
@@ -1691,11 +1692,34 @@ def verification_decision(
     request = db.get(VerificationRequest, request_id)
     if not request:
         raise NotFound("Verification request not found")
+    if request.onboarding_status != "draft":
+        raise ValidationError("Use the business verification review workflow for this application")
     if request.status != "pending":
         raise ValidationError("This request has already been reviewed")
     seller = db.get(Seller, request.seller_id)
     if not seller:
         raise NotFound("Seller not found")
+    if not payload.reason.strip():
+        raise ValidationError("A reason is required for every verification decision")
+    if payload.action == "approve":
+        owner = db.get(User, seller.user_id)
+        documents = (
+            db.query(VerificationDocument)
+            .filter(VerificationDocument.verification_id == request.id)
+            .all()
+        )
+        if (
+            not owner
+            or not owner.email_verified
+            or not owner.phone_verified
+            or not request.business_email_verified
+            or not request.business_phone_verified
+            or not documents
+            or any(document.scan_status != "clean" for document in documents)
+        ):
+            raise ValidationError(
+                "Use the business verification workflow to verify account contacts and scanned documents before approval"
+            )
     request.status = "approved" if payload.action == "approve" else "rejected"
     request.reviewer_id = admin.id
     request.reviewed_at = utcnow()

@@ -375,7 +375,11 @@ def update_me(payload: UpdateMeIn, user: CurrentUser, db: Session = Depends(get_
     if payload.name is not None:
         user.name = payload.name.strip()
     if payload.phone is not None:
-        user.phone = payload.phone.strip()
+        phone = payload.phone.strip()
+        if phone != user.phone:
+            user.phone = phone
+            user.phone_verified = False
+            user.phone_verified_at = None
     db.commit()
     db.refresh(user)
     return UserOut.model_validate(user)

@@ -1514,6 +1514,47 @@ class AdminStatsOut(BaseModel):
     external_confirmed: int
     external_gmv_paise: int
     external_failed: int
+class VerificationApplicationIn(BaseModel):
+    business_type: str = Field(min_length=1, max_length=50)
+    business_name: str = Field(default="", max_length=160)
+    registration_status: Literal["registered", "not_registered"]
+    registration_identifier_type: Literal["gstin", "cin", "llpin", "udyam", "pan", "none"]
+    registration_identifier: str = Field(default="", max_length=30)
+    store_name: str = Field(default="", max_length=160)
+    contact_person: str = Field(default="", max_length=120)
+    business_email: str = Field(default="", max_length=255)
+    mobile_number: str = Field(default="", max_length=20)
+    website: str = Field(default="", max_length=300)
+    operational_address: str = Field(default="", max_length=1000)
+    use_registered_address: bool = True
+    representative_role: str = Field(default="", max_length=80)
+
+
+class VerificationConsentIn(BaseModel):
+    consent_type: Literal["gst_lookup", "ownership_contact", "document_processing"]
+    granted: bool
+
+
+class VerificationOTPRequestIn(BaseModel):
+    channel: Literal["account_email", "account_phone", "business_email", "business_phone"]
+
+
+class VerificationOTPVerifyIn(BaseModel):
+    otp_id: str = Field(min_length=36, max_length=36)
+    code: str = Field(min_length=6, max_length=6, pattern=r"^[0-9]{6}$")
+
+
+VerificationDocumentType = Literal[
+    "gst_certificate", "business_registration", "pan", "bank_statement",
+    "utility_bill", "representative_identity", "other",
+]
+
+
+class VerificationAdminActionIn(BaseModel):
+    action: Literal["approve", "reject", "request_information", "suspend", "restore", "rerun_gst"]
+    reason: str = Field(min_length=1, max_length=2000)
+
+
     open_reports: int
     pending_verifications: int
     under_review_products: int

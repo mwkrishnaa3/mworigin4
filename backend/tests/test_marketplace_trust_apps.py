@@ -81,21 +81,22 @@ def test_verification_approval_and_seller_trust_page(client, db):
     request_id = submitted.json()["id"]
     decision = client.post(
         f"/api/v1/admin/verifications/{request_id}/decision",
-        json={"action": "approve"},
+        json={"action": "approve", "reason": "Review attempted without required evidence"},
         headers=admin_headers,
     )
-    assert decision.status_code == 200, decision.text
+    assert decision.status_code == 422, decision.text
+    assert "verify account contacts and scanned documents" in decision.json()["error"]["message"]
 
     ledger = client.get("/api/v1/admin/trust", headers=admin_headers)
     assert ledger.status_code == 200, ledger.text
-    assert any(row["event_type"] == "seller.verification" for row in ledger.json()["items"])
+    assert not any(row["event_type"] == "seller.verification" for row in ledger.json()["items"])
 
     public = client.get("/api/v1/trust/trust-shop")
     assert public.status_code == 200, public.text
     data = public.json()
     assert data["status"] == "active"
-    assert data["verification_status"] == "verified"
-    assert data["trust_ledger"]["verified"] is True
+    assert data["verification_status"] != "verified"
+    assert data["trust_ledger"]["verified"] is False
     assert "gstin" not in data["trust_ledger"]
     assert "open_reports" not in data
     assert "resolved_reports" not in data

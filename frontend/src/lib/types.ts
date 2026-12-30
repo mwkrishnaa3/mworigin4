@@ -793,6 +793,71 @@ export interface VerificationRequest {
   reviewed_at: string | null
 }
 
+export interface BusinessVerificationApplication {
+  id: string
+  seller_id: string
+  seller_name: string
+  seller_status: string
+  status: string
+  legacy_status: string
+  business_type: string
+  registration_status: string
+  registration_identifier_type: string
+  registration_identifier: string
+  gstin: string
+  gst_lookup_status: string
+  gst_provider: string
+  gst_lookup_at: string | null
+  government_record: {
+    legal_name?: string
+    trade_name?: string
+    gstin?: string
+    status?: string
+    constitution?: string
+    registration_date?: string
+    principal_place_of_business?: string
+  }
+  seller_data: Record<string, string | boolean>
+  ownership_status: string
+  ownership_method: string
+  business_email_verified: boolean
+  business_phone_verified: boolean
+  account_contacts: {
+    email: string
+    email_verified: boolean
+    phone: string
+    phone_verified: boolean
+  }
+  documents: {
+    id: string
+    document_type: string
+    filename: string
+    content_type: string
+    size_bytes: number
+    scan_status: string
+    expires_at: string | null
+    uploaded_at: string
+    url: string
+  }[]
+  consents: {
+    consent_type: string
+    text_version: string
+    granted_at: string
+    revoked_at: string | null
+  }[]
+  history: {
+    event_type: string
+    from_status: string
+    to_status: string
+    reason: string
+    created_at: string
+  }[]
+  rejection_reason: string
+  submitted_at: string
+  created_at: string
+  updated_at: string
+}
+
 export interface Report {
   id: string
   reporter_user_id: string | null

@@ -37,6 +37,10 @@ class User(Base, TimestampMixin):
     account_type: Mapped[str] = mapped_column(String(20), nullable=False, default="customer")
     developer_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    email_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    phone_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    phone_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
@@ -989,7 +993,7 @@ class VerificationRequest(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     seller_id: Mapped[str] = mapped_column(ForeignKey("sellers.id", ondelete="CASCADE"), nullable=False)
-    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
+    status: Mapped[str] = mapped_column(String(40), nullable=False, default="pending")
     business_type: Mapped[str] = mapped_column(String(40), nullable=False, default="")
     gstin: Mapped[str] = mapped_column(String(15), nullable=False, default="")
     pan: Mapped[str] = mapped_column(String(10), nullable=False, default="")
@@ -1000,8 +1004,134 @@ class VerificationRequest(Base):
     reviewer_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
+    onboarding_status: Mapped[str] = mapped_column(String(40), nullable=False, default="draft")
+    registration_status: Mapped[str] = mapped_column(String(30), nullable=False, default="")
+    registration_identifier_type: Mapped[str] = mapped_column(String(30), nullable=False, default="")
+    registration_identifier_ciphertext: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    application_data_ciphertext: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    gst_match_status: Mapped[str] = mapped_column(String(40), nullable=False, default="api_unavailable")
+    ownership_status: Mapped[str] = mapped_column(String(30), nullable=False, default="pending")
+    ownership_method: Mapped[str] = mapped_column(String(40), nullable=False, default="")
+    business_email_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    business_phone_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    provider_name: Mapped[str] = mapped_column(String(100), nullable=False, default="")
+    provider_lookup_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     __table_args__ = (Index("ix_verifications_status", "status", "submitted_at"),)
+
+
+class VerificationLookup(Base):
+    __tablename__ = "verification_lookups"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    verification_id: Mapped[str] = mapped_column(
+        ForeignKey("verification_requests.id", ondelete="CASCADE"), nullable=False
+    )
+    provider_name: Mapped[str] = mapped_column(String(100), nullable=False, default="")
+    status: Mapped[str] = mapped_column(String(40), nullable=False)
+    response_ciphertext: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    match_results: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    __table_args__ = (Index("ix_verification_lookups_application", "verification_id", "retrieved_at"),)
+
+
+class VerificationOTP(Base):
+    __tablename__ = "verification_otps"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    verification_id: Mapped[str] = mapped_column(
+        ForeignKey("verification_requests.id", ondelete="CASCADE"), nullable=False
+    )
+    channel: Mapped[str] = mapped_column(String(20), nullable=False)
+    target_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    code_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    delivery_status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    __table_args__ = (Index("ix_verification_otps_user", "user_id", "channel", "created_at"),)
+
+
+class VerificationOwnershipAttempt(Base):
+    __tablename__ = "verification_ownership_attempts"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    verification_id: Mapped[str] = mapped_column(
+        ForeignKey("verification_requests.id", ondelete="CASCADE"), nullable=False
+    )
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    method: Mapped[str] = mapped_column(String(40), nullable=False)
+    status: Mapped[str] = mapped_column(String(30), nullable=False)
+    evidence: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    attempted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    __table_args__ = (Index("ix_verification_ownership_application", "verification_id", "attempted_at"),)
+
+
+class VerificationDocument(Base):
+    __tablename__ = "verification_documents"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    verification_id: Mapped[str] = mapped_column(
+        ForeignKey("verification_requests.id", ondelete="CASCADE"), nullable=False
+    )
+    seller_id: Mapped[str] = mapped_column(ForeignKey("sellers.id", ondelete="CASCADE"), nullable=False)
+    document_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    content_type: Mapped[str] = mapped_column(String(80), nullable=False)
+    storage_key: Mapped[str] = mapped_column(String(500), nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
+    scan_status: Mapped[str] = mapped_column(String(30), nullable=False, default="pending")
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    __table_args__ = (
+        Index("ix_verification_documents_application", "verification_id", "uploaded_at"),
+        Index("ix_verification_documents_seller", "seller_id", "uploaded_at"),
+    )
+
+
+class VerificationConsent(Base):
+    __tablename__ = "verification_consents"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    verification_id: Mapped[str] = mapped_column(
+        ForeignKey("verification_requests.id", ondelete="CASCADE"), nullable=False
+    )
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    consent_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    text_version: Mapped[str] = mapped_column(String(40), nullable=False)
+    granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (Index("ix_verification_consents_application", "verification_id", "granted_at"),)
+
+
+class VerificationHistory(Base):
+    __tablename__ = "verification_history"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    verification_id: Mapped[str] = mapped_column(
+        ForeignKey("verification_requests.id", ondelete="CASCADE"), nullable=False
+    )
+    actor_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    event_type: Mapped[str] = mapped_column(String(60), nullable=False)
+    from_status: Mapped[str] = mapped_column(String(40), nullable=False, default="")
+    to_status: Mapped[str] = mapped_column(String(40), nullable=False, default="")
+    reason: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    metadata_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    __table_args__ = (Index("ix_verification_history_application", "verification_id", "created_at"),)
 
 
 class AuditLog(Base):
