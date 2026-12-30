@@ -269,6 +269,12 @@ export function WebsiteView({ data, preview = false }: { data: PublicWebsite; pr
       return
     }
     if (canOrder) {
+      if (product) {
+        navigate(
+          `/site/${website.slug}/checkout?product=${encodeURIComponent(product.id)}&quantity=${product.moq}`,
+        )
+        return
+      }
       if (cart.lines.length) navigate(`/site/${website.slug}/checkout`)
       else scrollTo('products')
       return
@@ -286,9 +292,11 @@ export function WebsiteView({ data, preview = false }: { data: PublicWebsite; pr
 
   function buyProduct() {
     if (!activeProduct) return
-    cart.add(activeProduct.id)
+    const product = activeProduct
     setActiveProduct(null)
-    navigate(`/site/${website.slug}/checkout`)
+    navigate(
+      `/site/${website.slug}/checkout?product=${encodeURIComponent(product.id)}&quantity=${product.moq}`,
+    )
   }
 
   function trackOrder() {
@@ -483,7 +491,7 @@ export function WebsiteView({ data, preview = false }: { data: PublicWebsite; pr
                     if (!preview) trackSiteVisit(website.slug, 'product_view', { productId: product.id })
                   }}
                   onAdd={canOrder ? (item) => cart.add(item.id) : undefined}
-                  onBuy={canOrder ? (item) => { cart.add(item.id); navigate(`/site/${website.slug}/checkout`) } : undefined}
+                  onBuy={canOrder ? (item) => void startBuy(item) : undefined}
                   verifyLabel={productTrust ? verifyLabel : undefined}
                   onVerify={(item) => navigate(`/trust/product/${item.trust_id}`)}
                 />

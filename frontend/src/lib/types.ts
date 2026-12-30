@@ -944,6 +944,9 @@ export interface SellerWebsite {
   status: 'draft' | 'published' | 'unpublished'
   accept_orders: boolean
   require_login: boolean
+  accept_cod: boolean
+  upi_id: string
+  manual_payment_instructions: string
   show_reviews: boolean
   logo_path: string
   banner_path: string
@@ -1083,6 +1086,18 @@ export interface OrderEvent {
   created_at: string
 }
 
+export interface OrderComplaint {
+  id: string
+  order_id: string
+  category: 'damaged' | 'missing' | 'wrong_item' | 'not_received' | 'other' | string
+  description: string
+  status: 'open' | 'under_review' | 'resolved' | 'rejected' | string
+  resolution_note: string
+  evidence_urls: string[]
+  created_at: string
+  updated_at: string
+}
+
 export interface Order {
   id: string
   number: string
@@ -1092,8 +1107,10 @@ export interface Order {
   customer_user_id: string | null
   enquiry_id: string | null
   status: 'pending' | 'confirmed' | 'packed' | 'shipped' | 'delivered' | 'cancelled' | 'returned'
-  payment_status: 'pending' | 'paid' | 'cod_pending' | 'refunded' | 'failed'
-  payment_method: 'cod' | 'online' | 'external'
+  payment_status: 'pending' | 'paid' | 'cod_pending' | 'verification_pending' | 'refunded' | 'failed'
+  payment_method: 'cod' | 'upi' | 'manual' | 'online' | 'external'
+  payment_reference: string
+  payment_reference_submitted_at: string | null
   customer_name: string
   customer_email: string
   customer_phone: string
@@ -1128,6 +1145,7 @@ export interface Order {
   updated_at: string
   items: OrderItem[]
   events: OrderEvent[]
+  complaints: OrderComplaint[]
 }
 
 export interface ExternalCheckout {
@@ -1245,6 +1263,7 @@ export interface PublicCheckoutItem {
   quantity: number
   unit_price_paise: number
   image_path: string
+  moq: number
 }
 
 export interface PublicCheckout {

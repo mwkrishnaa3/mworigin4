@@ -19,6 +19,9 @@ interface WebsiteForm {
   mode: 'minuteway' | 'external'
   accept_orders: boolean
   require_login: boolean
+  accept_cod: boolean
+  upi_id: string
+  manual_payment_instructions: string
   external_url: string
   checkout_url: string
   checkout_label: string
@@ -44,7 +47,10 @@ function formFrom(website: SellerWebsite | null, sellerName = '', sellerPhone = 
     description: website?.description || '',
     mode: website?.mode || 'minuteway',
     accept_orders: website ? website.accept_orders : true,
-    require_login: website ? website.require_login : true,
+    require_login: website ? website.require_login : false,
+    accept_cod: website?.accept_cod !== false,
+    upi_id: website?.upi_id || '',
+    manual_payment_instructions: website?.manual_payment_instructions || '',
     external_url: website?.external_url || '',
     checkout_url: website?.checkout_url || '',
     checkout_label: website?.checkout_label || 'Buy on seller website',
@@ -72,6 +78,9 @@ function payloadFrom(form: WebsiteForm) {
     mode: form.mode,
     accept_orders: form.accept_orders,
     require_login: form.require_login,
+    accept_cod: form.accept_cod,
+    upi_id: form.upi_id,
+    manual_payment_instructions: form.manual_payment_instructions,
     external_url: form.external_url,
     checkout_url: form.checkout_url,
     checkout_label: form.checkout_label,
@@ -295,7 +304,41 @@ export default function SellerWebsitePage() {
                   <option value="yes">Require customer login before checkout</option>
                   <option value="no">Allow guest checkout</option>
                 </select>
-                <div className="small muted">Customer accounts are separate from the seller account. Every signed-in order appears in the buyer's My orders page. Seller admin is always a separate login.</div>
+                <div className="small muted">Guest checkout is enabled by default. You can require customer accounts if your business needs them; seller admin remains a separate login.</div>
+              </div>
+            ) : null}
+            {form.mode === 'minuteway' && form.accept_orders ? (
+              <div className="field full">
+                <label>Payment options</label>
+                <label className="row small" style={{ gap: '0.5rem' }}>
+                  <input
+                    type="checkbox"
+                    checked={form.accept_cod}
+                    onChange={(event) => update('accept_cod', event.target.checked)}
+                  />
+                  Cash on delivery
+                </label>
+                <div className="field">
+                  <label>UPI ID (optional)</label>
+                  <input
+                    value={form.upi_id}
+                    onChange={(event) => update('upi_id', event.target.value)}
+                    placeholder="shop@upi"
+                    autoComplete="off"
+                  />
+                  <div className="small muted">Buyers can open their UPI app and submit the transaction reference. Mworigin does not collect or verify UPI payments.</div>
+                </div>
+                <div className="field">
+                  <label>Manual payment instructions (optional)</label>
+                  <textarea
+                    rows={3}
+                    maxLength={2000}
+                    value={form.manual_payment_instructions}
+                    onChange={(event) => update('manual_payment_instructions', event.target.value)}
+                    placeholder="Add your bank transfer or other seller-controlled payment instructions."
+                  />
+                  <div className="small muted">These instructions are public on your checkout and order page. Do not include passwords, PINs or one-time codes.</div>
+                </div>
               </div>
             ) : null}
             <div className="field full"><label>Short description</label><textarea value={form.description} onChange={(event) => update('description', event.target.value)} placeholder="What you sell, who you serve and what makes your business different." /></div>

@@ -1165,7 +1165,10 @@ class SellerWebsite(Base, TimestampMixin):
     checkout_label: Mapped[str] = mapped_column(String(60), nullable=False, default="Buy on seller website")
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="draft")
     accept_orders: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
-    require_login: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    require_login: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    accept_cod: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    upi_id: Mapped[str] = mapped_column(String(120), nullable=False, default="")
+    manual_payment_instructions: Mapped[str] = mapped_column(Text, nullable=False, default="")
     show_reviews: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     logo_path: Mapped[str] = mapped_column(String(400), nullable=False, default="")
     banner_path: Mapped[str] = mapped_column(String(400), nullable=False, default="")
@@ -1235,6 +1238,8 @@ class Order(Base, TimestampMixin):
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="pending")
     payment_status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
     payment_method: Mapped[str] = mapped_column(String(20), nullable=False, default="cod")
+    payment_reference: Mapped[str] = mapped_column(String(120), nullable=False, default="")
+    payment_reference_submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     customer_name: Mapped[str] = mapped_column(String(120), nullable=False, default="")
     customer_email: Mapped[str] = mapped_column(String(255), nullable=False, default="")
     customer_phone: Mapped[str] = mapped_column(String(20), nullable=False, default="")
@@ -1300,6 +1305,23 @@ class OrderEvent(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
     __table_args__ = (Index("ix_order_events_order", "order_id", "created_at"),)
+
+
+class OrderComplaint(Base, TimestampMixin):
+    __tablename__ = "order_complaints"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    order_id: Mapped[str] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), nullable=False)
+    category: Mapped[str] = mapped_column(String(30), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="open")
+    resolution_note: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    evidence_keys: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+
+    __table_args__ = (
+        Index("ix_order_complaints_order", "order_id", "created_at"),
+        Index("ix_order_complaints_status", "status", "created_at"),
+    )
 
 
 class ExternalCheckoutReferral(Base, TimestampMixin):

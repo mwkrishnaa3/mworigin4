@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ErrorNote } from '../../components/ui'
 import { useAuth } from '../../lib/auth'
+import { safeInternalPath } from '../../lib/navigation'
 
 export default function Auth() {
   const [params] = useSearchParams()
@@ -32,8 +33,7 @@ export default function Auth() {
     try {
       if (mode === 'login') {
         const account = await login(form.email, form.password)
-        const requested = params.get('next') || ''
-        const next = requested.startsWith('/') && !requested.startsWith('//') ? requested : ''
+        const next = safeInternalPath(params.get('next'), '')
         navigate(next || (account.role === 'admin' ? '/admin' : account.role === 'developer' ? '/developer' : account.role === 'seller' ? '/seller' : '/'))
       } else {
         const account = await register({
@@ -46,7 +46,7 @@ export default function Auth() {
           seller_type: form.seller_type,
           city: form.city,
         })
-        navigate(role === 'seller' ? '/seller' : params.get('next') || '/')
+        navigate(role === 'seller' ? '/seller' : safeInternalPath(params.get('next'), '/'))
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not sign in')

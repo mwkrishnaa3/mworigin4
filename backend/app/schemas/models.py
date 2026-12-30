@@ -280,7 +280,10 @@ class SellerWebsiteOut(ORMModel):
     checkout_label: str = "Buy on seller website"
     status: str
     accept_orders: bool = True
-    require_login: bool = True
+    require_login: bool = False
+    accept_cod: bool = True
+    upi_id: str = ""
+    manual_payment_instructions: str = ""
     show_reviews: bool = True
     logo_path: str
     banner_path: str
@@ -300,7 +303,10 @@ class SellerWebsiteCreateIn(BaseModel):
     description: str = Field(default="", max_length=2000)
     mode: Literal["minuteway", "external"] = "minuteway"
     accept_orders: bool = True
-    require_login: bool = True
+    require_login: bool = False
+    accept_cod: bool = True
+    upi_id: str = Field(default="", max_length=120)
+    manual_payment_instructions: str = Field(default="", max_length=2000)
     external_url: str = Field(default="", max_length=400)
     checkout_url: str = Field(default="", max_length=400)
     checkout_label: str = Field(default="Buy on seller website", max_length=60)
@@ -331,6 +337,14 @@ class SellerWebsiteCreateIn(BaseModel):
     def valid_checkout_url(cls, value: str) -> str:
         return _http_url(value)
 
+    @field_validator("upi_id")
+    @classmethod
+    def valid_upi_id(cls, value: str) -> str:
+        value = value.strip()
+        if value and not re.fullmatch(r"[A-Za-z0-9._-]{2,100}@[A-Za-z0-9.-]{2,64}", value):
+            raise ValueError("Enter a valid UPI ID")
+        return value
+
     @field_validator("contact_email")
     @classmethod
     def valid_contact_email(cls, value: str) -> str:
@@ -347,6 +361,9 @@ class SellerWebsiteUpdateIn(BaseModel):
     mode: Literal["minuteway", "external"] | None = None
     accept_orders: bool | None = None
     require_login: bool | None = None
+    accept_cod: bool | None = None
+    upi_id: str | None = Field(default=None, max_length=120)
+    manual_payment_instructions: str | None = Field(default=None, max_length=2000)
     external_url: str | None = Field(default=None, max_length=400)
     checkout_url: str | None = Field(default=None, max_length=400)
     checkout_label: str | None = Field(default=None, max_length=60)
@@ -378,6 +395,16 @@ class SellerWebsiteUpdateIn(BaseModel):
     @classmethod
     def valid_checkout_url(cls, value: str | None) -> str | None:
         return _http_url(value or "") if value is not None else None
+
+    @field_validator("upi_id")
+    @classmethod
+    def valid_upi_id(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip()
+        if value and not re.fullmatch(r"[A-Za-z0-9._-]{2,100}@[A-Za-z0-9.-]{2,64}", value):
+            raise ValueError("Enter a valid UPI ID")
+        return value
 
     @field_validator("contact_email")
     @classmethod
@@ -2305,6 +2332,18 @@ class OrderEventOut(ORMModel):
     created_at: datetime
 
 
+class OrderComplaintOut(BaseModel):
+    id: str
+    order_id: str
+    category: str
+    description: str
+    status: str
+    resolution_note: str
+    evidence_urls: list[str] = Field(default_factory=list)
+    created_at: datetime
+    updated_at: datetime
+
+
 class OrderOut(ORMModel):
     id: str
     number: str
@@ -2316,6 +2355,8 @@ class OrderOut(ORMModel):
     status: str
     payment_status: str
     payment_method: str
+    payment_reference: str = ""
+    payment_reference_submitted_at: datetime | None = None
     customer_name: str
     customer_email: str
     customer_phone: str
@@ -2352,6 +2393,7 @@ class OrderOut(ORMModel):
     updated_at: datetime
     items: list[OrderItemOut] = Field(default_factory=list)
     events: list[OrderEventOut] = Field(default_factory=list)
+    complaints: list[OrderComplaintOut] = Field(default_factory=list)
 
 
 class OrderUpdateIn(BaseModel):
@@ -2372,6 +2414,23 @@ class OrderUpdateIn(BaseModel):
 
 class OrderVerifyIn(BaseModel):
     code: str = Field(min_length=4, max_length=12)
+
+
+class OrderPaymentReferenceIn(BaseModel):
+    reference: str = Field(min_length=4, max_length=120)
+
+    @field_validator("reference")
+    @classmethod
+    def valid_reference(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Enter the payment reference")
+        return value
+
+
+class OrderComplaintUpdateIn(BaseModel):
+    status: Literal["under_review", "resolved", "rejected"]
+    resolution_note: str = Field(default="", max_length=2000)
 
 
 class InventoryRowOut(BaseModel):
@@ -2426,6 +2485,7 @@ class InventoryMovementOut(ORMModel):
 class CheckoutItemIn(BaseModel):
     product_id: str
     quantity: int = Field(default=1, ge=1, le=100_000)
+    expected_unit_price_paise: int | None = Field(default=None, ge=0, le=2_000_000_000)
 
 
 class PublicOrderCreateIn(BaseModel):
@@ -2437,7 +2497,7 @@ class PublicOrderCreateIn(BaseModel):
     shipping_city: str = Field(min_length=1, max_length=80)
     shipping_state: str = Field(default="", max_length=80)
     shipping_pincode: str = Field(min_length=4, max_length=10)
-    payment_method: Literal["cod", "online"] = "cod"
+    payment_method: Literal["cod", "upi", "manual", "online"] = "cod"
     notes: str = Field(default="", max_length=2000)
     handoff_token: str | None = Field(default=None, max_length=48)
     visitor_id: str = Field(default="", max_length=48)
@@ -2467,6 +2527,7 @@ class HandoffItemOut(BaseModel):
     quantity: int
     unit_price_paise: int
     image_path: str = ""
+    moq: int = 1
 
 
 class PublicCheckoutOut(BaseModel):

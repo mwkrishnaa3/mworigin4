@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, queryString } from '../lib/api'
 import { currentAdVisitorId, rememberAdClick } from '../lib/ads'
+import { safeInternalPath } from '../lib/navigation'
 import type { PublicSponsoredAd } from '../lib/types'
 import { useApi } from '../lib/useApi'
 
@@ -93,7 +94,7 @@ function SponsoredAdCard({ ad }: { ad: PublicSponsoredAd }) {
       } catch {
         setError('The ad was opened, but conversion attribution could not be saved.')
       }
-      navigate(result.destination_path)
+      navigate(safeInternalPath(result.destination_path, '/discover'))
     } catch {
       setError('Ad tracking is temporarily unavailable. You can still open the listing directly.')
     }
@@ -112,7 +113,7 @@ function SponsoredAdCard({ ad }: { ad: PublicSponsoredAd }) {
       </button>
       {error ? (
         <div className="small mt-1" role="status">
-          {error} <Link className="link" to={ad.destination_path}>Open listing</Link>
+          {error} <Link className="link" to={safeInternalPath(ad.destination_path, '/discover')}>Open listing</Link>
         </div>
       ) : null}
     </article>

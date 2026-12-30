@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ErrorNote } from '../../components/ui'
 import { useAuth } from '../../lib/auth'
+import { safeInternalPath } from '../../lib/navigation'
 
 export default function CreatorAuth({ initialMode = 'login' }: { initialMode?: 'login' | 'register' }) {
   const { user, loginCreator, registerCreator, logout } = useAuth()
@@ -35,8 +36,7 @@ export default function CreatorAuth({ initialMode = 'login' }: { initialMode?: '
           platforms: form.platform_url ? [{ platform: form.platform, url: form.platform_url }] : [],
         })
       }
-      const requested = params.get('next') || ''
-      navigate(requested.startsWith('/') && !requested.startsWith('//') ? requested : '/creator', { replace: true })
+      navigate(safeInternalPath(params.get('next'), '/creator'), { replace: true })
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not complete Creator Platform sign in.')
     } finally {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Avatar, ErrorNote, PageLoader } from '../../components/ui'
 import { useAuth } from '../../lib/auth'
+import { safeInternalPath } from '../../lib/navigation'
 import type { PublicWebsite } from '../../lib/types'
 import { useApi } from '../../lib/useApi'
 
@@ -15,8 +16,7 @@ export default function SiteLogin() {
   const [form, setForm] = useState({ email: '', password: '', name: '', phone: '' })
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
-  const requestedNext = params.get('next') || (slug ? `/site/${slug}` : '/')
-  const next = requestedNext.startsWith('/') && !requestedNext.startsWith('//') ? requestedNext : (slug ? `/site/${slug}` : '/')
+  const next = safeInternalPath(params.get('next'), slug ? `/site/${slug}` : '/')
 
   useEffect(() => {
     if (!user) return
